@@ -2,10 +2,11 @@ import { useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import { useAnalysis } from '../context/AnalysisContext'
 import { useAuth } from '../hooks/useAuth'
+import BackendStatus from '../components/BackendStatus'
 
 export default function Home() {
   const navigate = useNavigate()
-  const { setIdea, setLocations } = useAnalysis()
+  const { setIdea, setLocations, setAnalysisResult } = useAnalysis()
   const { isAuthenticated } = useAuth()
   const [localIdea, setLocalIdea] = useState('')
   const [localLocations, setLocalLocations] = useState('')
@@ -17,6 +18,10 @@ export default function Home() {
       navigate('/login')
       return
     }
+    
+    // Clear old analysis result before starting new one
+    setAnalysisResult(null)
+    
     setIdea(localIdea)
     const parsedLocations = localLocations
       .split(',')
@@ -378,6 +383,9 @@ export default function Home() {
           <p className="mt-6 text-xs text-slate-500">© 2024 AI Chakravyuh. All rights reserved.</p>
         </div>
       </footer>
+
+      {/* Backend Status Indicator */}
+      <BackendStatus />
     </main>
   )
 }

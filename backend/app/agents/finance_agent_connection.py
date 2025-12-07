@@ -68,19 +68,26 @@ STRICT JSON OUTPUT:
                         response_mime_type="application/json"
                     )
                 )
-                return json.loads(response.text)
+                result = json.loads(response.text)
+                print(f"Finance Agent SUCCESS on attempt {attempt + 1}")
+                return result
 
-            except json.JSONDecodeError:
-                print("JSON Error. Retrying...")
-                time.sleep(1)
+            except json.JSONDecodeError as e:
+                print(f"Finance Agent JSON Error on attempt {attempt + 1}: {e}")
+                if attempt < 2:
+                    time.sleep(1)
+                else:
+                    print("Finance Agent: All JSON parse attempts failed")
 
-            except exceptions.ResourceExhausted:
+            except exceptions.ResourceExhausted as e:
                 wait = (2 ** attempt) + random.random()
-                print(f"Rate limit. Retrying in {wait:.2f}s")
+                print(f"Finance Agent Rate limit on attempt {attempt + 1}. Retrying in {wait:.2f}s")
                 time.sleep(wait)
 
             except Exception as e:
-                print("Finance Agent Error:", e)
-                return None
+                print(f"Finance Agent Error on attempt {attempt + 1}: {type(e).__name__} - {e}")
+                if attempt < 2:
+                    time.sleep(1)
 
+        print("Finance Agent: All 3 attempts failed, returning None")
         return None

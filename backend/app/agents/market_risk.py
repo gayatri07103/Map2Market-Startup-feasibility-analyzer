@@ -37,7 +37,7 @@ Provide structured market insights:
 """
 
     response = client.chat.completions.create(
-        model="llama-3.3-70b-versatile",
+        model="llama-3.1-8b-instant",  # Smaller model with higher rate limits
         messages=[{"role":"user","content":prompt}]
     )
 
@@ -64,7 +64,7 @@ Give output like:
 """
 
     response = client.chat.completions.create(
-        model="llama-3.3-70b-versatile",
+        model="llama-3.1-8b-instant",  # Smaller model with higher rate limits
         messages=[{"role":"user","content":prompt}]
     )
 

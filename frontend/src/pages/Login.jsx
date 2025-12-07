@@ -1,15 +1,29 @@
+import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
 
 export default function Login() {
   const { login } = useAuth()
   const navigate = useNavigate()
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [error, setError] = useState('')
+  const [loading, setLoading] = useState(false)
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault()
-    // For now, accept any credentials and mark user as logged in.
-    login()
-    navigate('/')
+    setError('')
+    setLoading(true)
+    
+    const result = await login(email, password)
+    
+    if (result.success) {
+      navigate('/')
+    } else {
+      setError(result.error)
+    }
+    
+    setLoading(false)
   }
 
   return (
@@ -39,6 +53,8 @@ export default function Login() {
                   type="email"
                   className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950/80 px-3 py-2 text-sm text-slate-50 outline-none ring-0 placeholder:text-slate-500 focus:border-sky-400"
                   placeholder="you@company.com"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
                   required
                 />
               </label>
@@ -50,15 +66,25 @@ export default function Login() {
                   type="password"
                   className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950/80 px-3 py-2 text-sm text-slate-50 outline-none ring-0 placeholder:text-slate-500 focus:border-sky-400"
                   placeholder="••••••••"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
                   required
                 />
               </label>
             </div>
+            
+            {error && (
+              <div className="rounded-lg bg-red-500/10 border border-red-500/40 px-3 py-2 text-xs text-red-300">
+                {error}
+              </div>
+            )}
+            
             <button
               type="submit"
-              className="mt-2 inline-flex w-full items-center justify-center rounded-lg bg-gradient-to-r from-sky-400 to-fuchsia-400 px-4 py-2 text-sm font-semibold text-slate-950 shadow-sm shadow-fuchsia-500/30 hover:from-sky-300 hover:to-fuchsia-300"
+              disabled={loading}
+              className="mt-2 inline-flex w-full items-center justify-center rounded-lg bg-gradient-to-r from-sky-400 to-fuchsia-400 px-4 py-2 text-sm font-semibold text-slate-950 shadow-sm shadow-fuchsia-500/30 hover:from-sky-300 hover:to-fuchsia-300 disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              Log in
+              {loading ? 'Logging in...' : 'Log in'}
             </button>
           </form>
 
